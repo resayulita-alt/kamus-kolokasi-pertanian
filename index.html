@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kamus Kolokasi Pertanian</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            color: #2563eb;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .search-container {
+            padding: 20px;
+            position: sticky;
+            top: 100px;
+            z-index: 99;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            outline: none;
+        }
+        
+        .search-box::placeholder {
+            color: #999;
+        }
+        
+        .category-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px 20px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .category-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .category-btn.active {
+            background: white;
+            color: #2563eb;
+            font-weight: bold;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-item {
+            text-align: center;
+            color: white;
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+        
+        .content {
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+        
+        .collocation-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+        
+        .collocation-card:active {
+            transform: scale(0.98);
+        }
+        
+        .collocation-word {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 5px;
+        }
+        
+        .collocation-category {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .cat-hama { background: #fee2e2; color: #dc2626; }
+        .cat-tanah { background: #fef3c7; color: #d97706; }
+        .cat-pemupukan { background: #dbeafe; color: #2563eb; }
+        .cat-penanaman { background: #d1fae5; color: #059669; }
+        .cat-pengelolaan { background: #e0e7ff; color: #4f46e5; }
+        .cat-umum { background: #f3f4f6; color: #6b7280; }
+        .cat-pertumbuhan { background: #fce7f3; color: #db2777; }
+        .cat-mikroba { background: #ccfbf1; color: #0d9488; }
+        .cat-panen { background: #fef9c3; color: #ca8a04; }
+        .cat-hara { background: #ede9fe; color: #7c3aed; }
+        
+        .meaning-en {
+            font-size: 0.95rem;
+            color: #4b5563;
+            margin-bottom: 8px;
+            font-style: italic;
+        }
+        
+        .meaning-id {
+            font-size: 1rem;
+            color: #1f2937;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+        
+        .example-section {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+        
+        .example-label {
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #6b7280;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .example-en {
+            font-size: 0.9rem;
+            color: #4b5563;
+            font-style: italic;
+            margin-bottom: 8px;
+        }
+        
+        .example-id {
+            font-size: 0.9rem;
+            color: #1f2937;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+        
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            opacity: 0.8;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+        }
+        
+        .loading .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            transition: transform 0.2s ease;
+        }
+        
+        .fab:active {
+            transform: scale(0.9);
+        }
+        
+        .install-banner {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: white;
+            padding: 15px 20px;
+            margin: 20px;
+            border-radius: 15px;
+            display: none;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 20px rgba(5, 150, 105, 0.3);
+        }
+        
+        .install-banner.show {
+            display: flex;
+        }
+        
+        .install-banner .icon {
+            font-size: 2rem;
+        }
+        
+        .install-banner .content {
+            flex: 1;
+        }
+        
+        .install-banner h3 {
+            font-size: 1rem;
+            margin-bottom: 3px;
+        }
+        
+        .install-banner p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        
+        .install-btn {
+            background: white;
+            color: #059669;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            opacity: 0.8;
+        }
+        
+        .sheet-link {
+            display: block;
+            text-align: center;
+            padding: 15px;
+            margin: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .sheet-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📚 Kamus Kolokasi Pertanian</h1>
+        <p>Agricultural Collocation Dictionary</p>
+    </div>
+    
+    <div class="search-container">
+        <input type="text" class="search-box" id="searchInput" placeholder="🔍 Cari kolokasi...">
+    </div>
+    
+    <div class="category-filter" id="categoryFilter">
+        <button class="category-btn active" data-category="all">Semua</button>
+        <button class="category-btn" data-category="Hama & Penyakit">🦠 Hama & Penyakit</button>
+        <button class="category-btn" data-category="Tanah (Soil)">🌱 Tanah</button>
+        <button class="category-btn" data-category="Pemupukan (Fertilizer)">💧 Pemupukan</button>
+        <button class="category-btn" data-category="Pertumbuhan (Growth)">🌿 Pertumbuhan</button>
+        <button class="category-btn" data-category="Penanaman">🌾 Penanaman</button>
+        <button class="category-btn" data-category="Pengelolaan Tanaman">🚜 Pengelolaan</button>
+        <button class="category-btn" data-category="Mikroba (Microbial)">🦠 Mikroba</button>
+        <button class="category-btn" data-category="Panen (Harvest)">🌾 Panen</button>
+        <button class="category-btn" data-category="Umum">📖 Umum</button>
+    </div>
+    
+    <div class="stats">
+        <div class="stat-item">
+            <div class="stat-number" id="totalCount">0</div>
+            <div class="stat-label">Total Kolokasi</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" id="categoryCount">0</div>
+            <div class="stat-label">Kategori</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" id="filteredCount">0</div>
+            <div class="stat-label">Ditampilkan</div>
+        </div>
+    </div>
+    
+    <div id="installBanner" class="install-banner">
+        <div class="icon">📱</div>
+        <div class="content">
+            <h3>Pasang Aplikasi</h3>
+            <p>Akses lebih cepat dari layar utama</p>
+        </div>
+        <button class="install-btn" id="installBtn">Pasang</button>
+        <button class="close-btn" id="closeBanner">×</button>
+    </div>
+    
+    <div class="content" id="content">
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Memuat kamus kolokasi...</p>
+        </div>
+    </div>
+    
+    <a href="https://docs.google.com/spreadsheets/d/1_48I42U6sSG7hbjvYAiDgb4nYyAX9rYmY3EOBXa_sXI/edit" target="_blank" class="sheet-link">
+        📊 Buka Google Sheet
+    </a>
+    
+    <button class="fab" onclick="scrollToTop()">↑</button>
+    
+    <script>
+        // Google Sheet ID
+        const SHEET_ID = '1_48I42U6sSG7hbjvYAiDgb4nYyAX9rYmY3EOBXa_sXI';
+        const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Sheet1`;
+        
+        let allCollocations = [];
+        let currentCategory = 'all';
+        let currentSearch = '';
+        
+        // PWA install prompt
+        let deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBanner').classList.add('show');
+        });
+        
+        document.getElementById('installBtn').addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`User response: ${outcome}`);
+                deferredPrompt = null;
+                document.getElementById('installBanner').classList.remove('show');
+            }
+        });
+        
+        document.getElementById('closeBanner').addEventListener('click', () => {
+            document.getElementById('installBanner').classList.remove('show');
+        });
+        
+        // Fetch data from Google Sheet
+        async function fetchCollocations() {
+            try {
+                const response = await fetch(SHEET_URL);
+                const csvText = await response.text();
+                
+                // Parse CSV
+                const lines = csvText.split('\n');
+                const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+                
+                allCollocations = [];
+                
+                for (let i = 1; i < lines.length; i++) {
+                    const values = parseCSVLine(lines[i]);
+                    if (values.length >= 6) {
+                        allCollocations.push({
+                            kolokasi: values[0],
+                            arti_en: values[1],
+                            arti_id: values[2],
+                            kategori: values[3],
+                            contoh_en: values[4],
+                            contoh_id: values[5]
+                        });
+                    }
+                }
+                
+                updateStats();
+                renderCollocations();
+                
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                document.getElementById('content').innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">⚠️</div>
+                        <h3>Gagal memuat data</h3>
+                        <p>Pastikan Google Sheet sudah di-publish ke web</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Parse CSV line handling commas in quotes
+        function parseCSVLine(line) {
+            const values = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    values.push(current.trim().replace(/"/g, ''));
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            
+            values.push(current.trim().replace(/"/g, ''));
+            return values;
+        }
+        
+        // Update statistics
+        function updateStats() {
+            document.getElementById('totalCount').textContent = allCollocations.length;
+            
+            const categories = new Set(allCollocations.map(c => c.kategori));
+            document.getElementById('categoryCount').textContent = categories.size;
+            
+            const filtered = getFilteredCollocations();
+            document.getElementById('filteredCount').textContent = filtered.length;
+        }
+        
+        // Get filtered collocations
+        function getFilteredCollocations() {
+            return allCollocations.filter(col => {
+                const matchCategory = currentCategory === 'all' || col.kategori === currentCategory;
+                const matchSearch = currentSearch === '' || 
+                    col.kolokasi.toLowerCase().includes(currentSearch.toLowerCase()) ||
+                    col.arti_id.toLowerCase().includes(currentSearch.toLowerCase()) ||
+                    col.arti_en.toLowerCase().includes(currentSearch.toLowerCase());
+                
+                return matchCategory && matchSearch;
+            });
+        }
+        
+        // Get category CSS class
+        function getCategoryClass(category) {
+            if (category.includes('Hama') || category.includes('Penyakit')) return 'cat-hama';
+            if (category.includes('Tanah')) return 'cat-tanah';
+            if (category.includes('Pemupukan')) return 'cat-pemupukan';
+            if (category.includes('Penanaman')) return 'cat-penanaman';
+            if (category.includes('Pengelolaan')) return 'cat-pengelolaan';
+            if (category.includes('Pertumbuhan')) return 'cat-pertumbuhan';
+            if (category.includes('Mikroba')) return 'cat-mikroba';
+            if (category.includes('Panen')) return 'cat-panen';
+            if (category.includes('Hara')) return 'cat-hara';
+            return 'cat-umum';
+        }
+        
+        // Render collocations
+        function renderCollocations() {
+            const filtered = getFilteredCollocations();
+            const content = document.getElementById('content');
+            
+            if (filtered.length === 0) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">🔍</div>
+                        <h3>Tidak ditemukan</h3>
+                        <p>Coba kata kunci atau kategori lain</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            
+            filtered.forEach(col => {
+                html += `
+                    <div class="collocation-card">
+                        <div class="collocation-word">${col.kolokasi}</div>
+                        <span class="collocation-category ${getCategoryClass(col.kategori)}">${col.kategori || 'Umum'}</span>
+                        <div class="meaning-en">${col.arti_en}</div>
+                        <div class="meaning-id">${col.arti_id}</div>
+                        ${col.contoh_en ? `
+                            <div class="example-section">
+                                <div class="example-label">Contoh Kalimat</div>
+                                <div class="example-en">${col.contoh_en}</div>
+                                <div class="example-id">${col.contoh_id}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+            
+            content.innerHTML = html;
+        }
+        
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            currentSearch = e.target.value;
+            updateStats();
+            renderCollocations();
+        });
+        
+        // Category filter
+        document.getElementById('categoryFilter').addEventListener('click', (e) => {
+            if (e.target.classList.contains('category-btn')) {
+                document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                currentCategory = e.target.dataset.category;
+                updateStats();
+                renderCollocations();
+            }
+        });
+        
+        // Scroll to top
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(reg => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed'));
+        }
+        
+        // Initialize
+        fetchCollocations();
+    </script>
+</body>
+</html>
