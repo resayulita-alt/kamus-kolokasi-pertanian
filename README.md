@@ -1,4 +1,4 @@
-# Kamus Kolokasi Pertanian 📚
+# Kamus Kolokasi Istilah Tanaman Pangan 📚
 
 Aplikasi Progressive Web App (PWA) untuk kamus kolokasi bahasa Inggris pertanian.
 
